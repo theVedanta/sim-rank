@@ -1,6 +1,7 @@
 "use server";
 
 import { DeadLinkError, fetchPageMeta } from "@/lib/fetch-meta";
+import { lookupSchoolDomain } from "@/lib/school-domain";
 import { getServerClient } from "@/lib/supabase/server";
 import { SIM_COLUMNS, type Sim } from "@/lib/types";
 import { cleanHandle, guessSchool, normalizeUrl } from "@/lib/url";
@@ -75,9 +76,10 @@ export async function submitSim(input: { url: string; school: string; handle: st
     return { ok: false, error: "That sim is already on the board.", field: "url" };
   }
 
+  const school_domain = await lookupSchoolDomain(school).catch(() => null);
   const { data, error } = await supabase
     .from("sims")
-    .insert({ school, url: meta.finalUrl, creator_handle: handle, title: meta.title, og_image: meta.ogImage })
+    .insert({ school, url: meta.finalUrl, creator_handle: handle, title: meta.title, og_image: meta.ogImage, school_domain })
     .select(SIM_COLUMNS)
     .single();
 
