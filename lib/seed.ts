@@ -95,7 +95,7 @@ export const SEED_SIMS: Sim[] = [
     school: "Alabama",
     url: "https://bama-simulator-nu.vercel.app",
     school_domain: "ua.edu",
-    creator_handle: null,
+    creator_handle: "thvdnta",
     title: "Bama Simulator",
     og_image: null,
     created_at: "2026-12-01T00:08:00Z",
