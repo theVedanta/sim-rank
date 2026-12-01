@@ -1,0 +1,19 @@
+[
+ {
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "piste",
+  "signature": "ruled live board with big tabular ranks sliding on reorder",
+  "prompt": "Campus Sims live leaderboard",
+  "sections": [
+   "topbar",
+   "intro",
+   "toolbar",
+   "board",
+   "footer"
+  ],
+  "waived": [],
+  "date": "2026-12-01",
+  "mode": "build"
+ }
+]
