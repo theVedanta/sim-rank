@@ -23,7 +23,7 @@ export default function AuthPopup() {
   }, []);
 
   return (
-    <main className="container py-16">
+    <main className="mx-auto max-w-4xl px-4 py-16 text-sm text-muted-foreground">
       <p role="status">{error ?? "Opening sign-in…"}</p>
     </main>
   );

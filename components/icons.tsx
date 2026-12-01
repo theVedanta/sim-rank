@@ -1,38 +1,5 @@
 type P = { className?: string };
 
-export function UpIcon({ className }: P) {
-  return (
-    <svg className={className} width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">
-      <path d="M8 3 14 11H2z" />
-    </svg>
-  );
-}
-
-export function PlayIcon({ className }: P) {
-  return (
-    <svg className={className} width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" fill="currentColor">
-      <path d="M3 1.5v11l9.5-5.5z" />
-    </svg>
-  );
-}
-
-export function SearchIcon({ className }: P) {
-  return (
-    <svg className={className} width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2">
-      <circle cx="8.5" cy="8.5" r="5.5" />
-      <path d="m13 13 4.5 4.5" />
-    </svg>
-  );
-}
-
-export function CloseIcon({ className }: P) {
-  return (
-    <svg className={className} width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2">
-      <path d="m4 4 10 10M14 4 4 14" />
-    </svg>
-  );
-}
-
 export function GoogleIcon({ className }: P) {
   return (
     <svg className={className} width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">

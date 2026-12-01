@@ -14,7 +14,7 @@ export default function AuthDone() {
   }, []);
 
   return (
-    <main className="container py-16">
+    <main className="mx-auto max-w-4xl px-4 py-16 text-sm text-muted-foreground">
       <p role="status">Signed in. You can close this window.</p>
     </main>
   );

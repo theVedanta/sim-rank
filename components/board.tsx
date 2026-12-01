@@ -1,14 +1,19 @@
 "use client";
 
 import type { User } from "@supabase/supabase-js";
+import { Plus, Search } from "lucide-react";
 import Link from "next/link";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { cn } from "@/lib/utils";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { getBrowserClient } from "@/lib/supabase/client";
 import { isConfigured } from "@/lib/supabase/env";
 import { SIM_COLUMNS, type Sim } from "@/lib/types";
 import { AuthDialog } from "./auth-dialog";
-import { SearchIcon } from "./icons";
-import { SimRow } from "./sim-row";
+import { ROW_GRID, SimRow } from "./sim-row";
 import { SubmitDialog } from "./submit-dialog";
 import { useAuth, type Provider } from "./use-auth";
 
@@ -82,12 +87,11 @@ export function Board({ initial }: { initial: Sim[] }) {
   const [authFor, setAuthFor] = useState<Pending | { kind: "signin" } | null>(null);
   const [submitOpen, setSubmitOpen] = useState(false);
   const [flash, setFlash] = useState<string | null>(null);
-  const [toast, setToast] = useState<string | null>(null);
+  const [live, setLive] = useState(false);
   const inFlight = useRef(new Set<string>());
 
   const say = useCallback((msg: string) => {
-    setToast(msg);
-    setTimeout(() => setToast((t) => (t === msg ? null : t)), 4000);
+    toast.error(msg);
   }, []);
 
   // ---- URL state (?q=&sort=) -------------------------------------------
@@ -214,6 +218,7 @@ export function Board({ initial }: { initial: Sim[] }) {
         });
       })
       .subscribe((status) => {
+        setLive(status === "SUBSCRIBED");
         if (status === "SUBSCRIBED") refetch();
       });
     const onVisible = () => document.visibilityState === "visible" && refetch();
@@ -255,111 +260,149 @@ export function Board({ initial }: { initial: Sim[] }) {
 
   return (
     <>
-      <header className="topbar">
-        <div className="container flex h-16 items-center justify-between gap-4">
-          <Link href="/" className="wordmark" aria-label="Campus Sims home">
+      <header className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur-md">
+        <div className="mx-auto flex h-14 max-w-4xl items-center justify-between gap-4 px-4">
+          <Link href="/" className="text-sm font-semibold tracking-tight" aria-label="Campus Sims home">
             Campus Sims
           </Link>
-          <nav className="flex items-center gap-2 sm:gap-4" aria-label="Account">
+          <div className="flex items-center gap-1.5">
             {user ? (
-              <button type="button" className="link-btn" onClick={signOut}>
+              <Button type="button" variant="ghost" size="sm" onClick={signOut}>
                 Sign out
-              </button>
+              </Button>
             ) : (
-              <button type="button" className="link-btn" onClick={() => setAuthFor({ kind: "signin" })}>
+              <Button type="button" variant="ghost" size="sm" onClick={() => setAuthFor({ kind: "signin" })}>
                 Sign in
-              </button>
+              </Button>
             )}
-            <button type="button" className="btn btn-primary btn-sm" onClick={openSubmit}>
+            <Button type="button" size="sm" onClick={openSubmit}>
+              <Plus />
               Add a sim
-            </button>
-          </nav>
+            </Button>
+          </div>
         </div>
       </header>
 
-      <main className="container pb-24">
-        <div className="intro">
-          <h1>Campus sims, ranked live</h1>
-          <p className="lead mt-3 text-ink-2">
-            Universities rebuilt as 3D worlds you can walk in your browser. Vote for the best.
+      <main className="mx-auto max-w-4xl px-4 pb-20">
+        <div className="pb-6 pt-10 sm:pt-14">
+          <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">Campus sims, ranked live</h1>
+          <p className="mt-2 max-w-prose text-muted-foreground text-pretty">
+            Universities rebuilt as 3D worlds you can walk in your browser. Vote for the best
           </p>
         </div>
 
-        <div className="toolbar">
-          <label className="search">
-            <SearchIcon className="text-muted" />
-            <span className="visually-hidden">Filter by school</span>
-            <input
+        <div className="mb-3 flex items-center gap-2">
+          <div className="relative min-w-0 flex-1 sm:max-w-xs">
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
               type="search"
               name="q"
               autoComplete="off"
+              aria-label="Filter by school"
               placeholder="Filter by school"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
+              className="h-9 pl-8"
             />
-          </label>
-          <div className="segmented" role="group" aria-label="Sort">
-            <button type="button" aria-pressed={sort === "top"} onClick={() => setSort("top")}>
-              Top
-            </button>
-            <button type="button" aria-pressed={sort === "new"} onClick={() => setSort("new")}>
-              New
-            </button>
           </div>
+          <span
+            className={cn(
+              "ml-auto hidden items-center gap-1.5 text-xs text-muted-foreground sm:inline-flex",
+              !live && "opacity-0",
+            )}
+            aria-hidden={!live}
+          >
+            <span className="relative flex size-1.5">
+              <span className="absolute inline-flex size-full animate-ping rounded-full bg-live opacity-60 motion-reduce:hidden" />
+              <span className="relative inline-flex size-1.5 rounded-full bg-live" />
+            </span>
+            Live
+          </span>
+          <ToggleGroup
+            type="single"
+            variant="outline"
+            size="sm"
+            spacing={0}
+            value={sort}
+            onValueChange={(v) => v && setSort(v as Sort)}
+            aria-label="Sort"
+            className="ml-auto sm:ml-0"
+          >
+            <ToggleGroupItem value="top" className="h-9 px-3">
+              Top
+            </ToggleGroupItem>
+            <ToggleGroupItem value="new" className="h-9 px-3">
+              New
+            </ToggleGroupItem>
+          </ToggleGroup>
         </div>
 
         {!isConfigured && (
-          <p className="notice" role="status">
-            The board isn&apos;t connected to its database yet, so votes and new sims are paused.
+          <p className="mb-3 rounded-lg border bg-muted/40 px-3 py-2 text-sm text-muted-foreground" role="status">
+            The board isn&apos;t connected to its database yet, so votes and new sims are paused
           </p>
         )}
 
-        {shown.length > 0 ? (
-          <ol className="board" aria-label={sort === "top" ? "Sims by votes" : "Newest sims"}>
-            {shown.map((sim) => (
-              <SimRow
-                key={sim.id}
-                ref={rowRef(sim.id)}
-                sim={sim}
-                rank={ranks.get(sim.id) ?? 0}
-                voted={voted.has(sim.id)}
-                flash={flash === sim.id}
-                onVote={toggleVote}
-              />
-            ))}
-          </ol>
-        ) : sims.length === 0 ? (
-          <div className="empty">
-            <h2>No sims on the board yet</h2>
-            <p className="mt-2 text-ink-2">Built your campus in 3D? Put it first.</p>
-            <button type="button" className="btn btn-secondary mt-5" onClick={openSubmit}>
-              Add a sim
-            </button>
+        <div className="overflow-hidden rounded-xl border bg-card shadow-xs">
+          <div
+            className={cn(ROW_GRID, "h-9 border-b bg-muted/30 text-xs font-medium text-muted-foreground")}
+            aria-hidden="true"
+          >
+            <span>#</span>
+            <span className="col-span-2">Sim</span>
+            <span className="text-center">Votes</span>
+            <span className="w-9 sm:w-[4.25rem]" />
           </div>
-        ) : (
-          <div className="empty">
-            <h2>Nothing for &ldquo;{query.trim()}&rdquo;</h2>
-            <p className="mt-2 text-ink-2">No school by that name yet. Know one? Add it.</p>
-            <div className="mt-5 flex flex-wrap gap-3">
-              <button type="button" className="btn btn-secondary" onClick={() => setQuery("")}>
-                Clear filter
-              </button>
-              <button type="button" className="link-btn" onClick={openSubmit}>
-                Add a sim
-              </button>
-            </div>
-          </div>
-        )}
-      </main>
 
-      <footer className="container footer">
-        <p>
+          {shown.length > 0 ? (
+            <ol className="divide-y" aria-label={sort === "top" ? "Sims by votes" : "Newest sims"}>
+              {shown.map((sim) => (
+                <SimRow
+                  key={sim.id}
+                  ref={rowRef(sim.id)}
+                  sim={sim}
+                  rank={ranks.get(sim.id) ?? 0}
+                  voted={voted.has(sim.id)}
+                  flash={flash === sim.id}
+                  onVote={toggleVote}
+                />
+              ))}
+            </ol>
+          ) : (
+            <div className="grid place-items-center gap-1 px-4 py-14 text-center">
+              <h2 className="text-sm font-medium">
+                {sims.length === 0 ? "No sims on the board yet" : `Nothing for \u201c${query.trim()}\u201d`}
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                {sims.length === 0 ? "Built your campus in 3D? Put it first" : "No school by that name yet. Know one? Add it"}
+              </p>
+              <div className="mt-4 flex gap-2">
+                {sims.length > 0 && (
+                  <Button type="button" variant="outline" size="sm" onClick={() => setQuery("")}>
+                    Clear filter
+                  </Button>
+                )}
+                <Button type="button" size="sm" onClick={openSubmit}>
+                  <Plus />
+                  Add a sim
+                </Button>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <p className="mt-6 text-xs text-muted-foreground">
           A fan-made index of student campus sims. Each one belongs to its maker.{" "}
-          <a href="https://stanfordsimulator.com" target="_blank" rel="noopener">
+          <a
+            href="https://stanfordsimulator.com"
+            target="_blank"
+            rel="noopener"
+            className="underline underline-offset-2 transition-colors hover:text-foreground"
+          >
             Where it started
           </a>
         </p>
-      </footer>
+      </main>
 
       <AuthDialog
         open={authFor !== null}
@@ -380,10 +423,6 @@ export function Board({ initial }: { initial: Sim[] }) {
           setAuthFor({ kind: "submit" });
         }}
       />
-
-      <div className="toast" role="status" aria-live="polite" data-show={toast ? "" : undefined}>
-        {toast}
-      </div>
     </>
   );
 }

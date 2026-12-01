@@ -3,7 +3,11 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { previewSim, submitSim } from "@/app/actions";
 import type { Sim } from "@/lib/types";
-import { Dialog } from "./dialog";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
 
 type Field = "url" | "school" | "handle" | "auth";
 
@@ -16,9 +20,15 @@ type Props = {
 
 export function SubmitDialog({ open, onClose, ...rest }: Props) {
   return (
-    <Dialog open={open} onClose={onClose} title="Add a sim">
-      {/* mounted only while open, so every open starts clean */}
-      {open && <SubmitForm {...rest} />}
+    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Add a sim</DialogTitle>
+          <DialogDescription>Paste the link. We fill in the rest where we can.</DialogDescription>
+        </DialogHeader>
+        {/* mounted only while open, so every open starts clean */}
+        {open && <SubmitForm {...rest} />}
+      </DialogContent>
     </Dialog>
   );
 }
@@ -91,12 +101,21 @@ function SubmitForm({ onAdded, onNeedAuth }: Omit<Props, "open" | "onClose">) {
   }
 
   const err = (f: Field) => (error?.field === f ? error.msg : null);
+  const help = (id: string, text: string | null, tone: "muted" | "error" = "error") => (
+    <p
+      id={id}
+      aria-live="polite"
+      className={cn("min-h-4 text-xs leading-4", tone === "error" ? "text-destructive" : "text-muted-foreground")}
+    >
+      {text ?? "\u00a0"}
+    </p>
+  );
 
   return (
-    <form className="mt-5 grid gap-4" onSubmit={onSubmit} noValidate>
-      <div className="field">
-        <label htmlFor="sim-url">Link</label>
-        <input
+    <form className="grid gap-4" onSubmit={onSubmit} noValidate>
+      <div className="grid gap-1.5">
+        <Label htmlFor="sim-url">Link</Label>
+        <Input
           ref={urlRef}
           id="sim-url"
           name="url"
@@ -113,23 +132,16 @@ function SubmitForm({ onAdded, onNeedAuth }: Omit<Props, "open" | "onClose">) {
           onPaste={(e) => preview(e.clipboardData.getData("text"))}
           onBlur={() => preview(url)}
         />
-        <p
-          id="sim-url-help"
-          className={err("url") ? "help help-error" : "help"}
-          aria-live="polite"
-        >
-          {err("url") ?? (found ? `Found: ${found}` : " ")}
-        </p>
+        {help("sim-url-help", err("url") ?? (found ? `Found: ${found}` : null), err("url") ? "error" : "muted")}
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="field">
-          <label htmlFor="sim-school">School</label>
-          <input
+        <div className="grid gap-1.5">
+          <Label htmlFor="sim-school">School</Label>
+          <Input
             ref={schoolRef}
             id="sim-school"
             name="school"
-            type="text"
             autoComplete="organization"
             placeholder="Stanford"
             required
@@ -142,28 +154,26 @@ function SubmitForm({ onAdded, onNeedAuth }: Omit<Props, "open" | "onClose">) {
               setSchool(e.target.value);
             }}
           />
-          <p
-            id="sim-school-help"
-            className="help help-error"
-            aria-live="polite"
-          >
-            {err("school") ?? " "}
-          </p>
+          {help("sim-school-help", err("school"))}
         </div>
-        <div className="field">
-          <label htmlFor="sim-handle">Maker on X (optional)</label>
-          <div className="input-prefix">
-            <span aria-hidden="true">@</span>
-            <input
+        <div className="grid gap-1.5">
+          <Label htmlFor="sim-handle">
+            Maker on X <span className="font-normal text-muted-foreground">(optional)</span>
+          </Label>
+          <div className="relative">
+            <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-muted-foreground">
+              @
+            </span>
+            <Input
               ref={handleRef}
               id="sim-handle"
               name="handle"
-              type="text"
               autoComplete="off"
               autoCapitalize="none"
               spellCheck={false}
               placeholder="handle"
               maxLength={40}
+              className="pl-7"
               value={handle}
               aria-invalid={Boolean(err("handle"))}
               aria-describedby="sim-handle-help"
@@ -173,29 +183,19 @@ function SubmitForm({ onAdded, onNeedAuth }: Omit<Props, "open" | "onClose">) {
               }}
             />
           </div>
-          <p
-            id="sim-handle-help"
-            className="help help-error"
-            aria-live="polite"
-          >
-            {err("handle") ?? " "}
-          </p>
+          {help("sim-handle-help", err("handle"))}
         </div>
       </div>
 
       {error && !error.field && (
-        <p className="help help-error" role="alert">
+        <p className="text-sm text-destructive" role="alert">
           {error.msg}
         </p>
       )}
 
-      <button
-        type="submit"
-        className="btn btn-primary w-full"
-        disabled={busy || !url.trim()}
-      >
+      <Button type="submit" className="h-10" disabled={busy || !url.trim()}>
         {busy ? "Checking the link…" : "Add to the board"}
-      </button>
+      </Button>
     </form>
   );
 }
