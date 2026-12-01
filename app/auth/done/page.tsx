@@ -1,0 +1,21 @@
+"use client";
+
+import { useEffect } from "react";
+
+export default function AuthDone() {
+  useEffect(() => {
+    const failed = new URLSearchParams(window.location.search).has("auth_error");
+    if (window.opener && !window.opener.closed) {
+      window.opener.postMessage({ type: "campus-sims:auth", ok: !failed }, window.location.origin);
+      window.close();
+      return;
+    }
+    window.location.replace(failed ? "/?auth_error=1" : "/");
+  }, []);
+
+  return (
+    <main className="container py-16">
+      <p role="status">Signed in. You can close this window.</p>
+    </main>
+  );
+}
