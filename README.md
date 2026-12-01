@@ -1,36 +1,31 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Campus Sims
 
-## Getting Started
+A live leaderboard of the browser games that turn a university campus into a playable 3D world.
 
-First, run the development server:
+Next.js 16 (App Router, Cache Components) + Tailwind 4 + Supabase (Postgres, Auth, Realtime). No other services.
+
+## Setup
+
+1. Create a Supabase project.
+2. SQL editor: run `supabase/migrations/20261201000000_init.sql`, then `20261201000100_seed.sql`.
+3. Add your admin email(s): `insert into public.admins (email) values ('you@example.com');`
+4. Auth → Providers: enable **Google** and **GitHub** (client ID + secret from each OAuth app).
+   - OAuth app callback URL: `https://<project-ref>.supabase.co/auth/v1/callback`
+5. Auth → URL Configuration: Site URL = your Vercel URL; add `https://<your-domain>/auth/callback` and `http://localhost:3000/auth/callback` to Redirect URLs.
+6. Copy `.env.example` to `.env.local` and fill in the two values. Set the same two in Vercel.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+pnpm dev     # http://localhost:3000
+pnpm test    # URL normalization tests
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Without env vars the page still renders the verified seed list read-only.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## How it works
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `sims.score` is a materialized `count(votes)`, kept exact by a trigger on `votes`. The `sim_scores` view gives the same number computed live.
+- Realtime streams `sims` row changes, so counts, ranks and new submissions update for every viewer; rows slide to their new place (FLIP, off under reduced motion).
+- Votes go straight from the browser to Postgres under RLS, applied optimistically and rolled back on error. Signed out, a vote is stashed in localStorage, a sign-in popup opens, and the vote lands as soon as the session arrives.
+- Submit: a server action normalizes the URL (https, lowercase host, no hash, no `utm_*`/`fbclid`/`ref`… params, no trailing slash), follows redirects on public hosts only, rejects dead links and duplicates, reads `<title>`, `og:image` and `twitter:creator`, and inserts as the signed-in user.
+- Moderation: admins (emails in `public.admins`) can `update sims set hidden = true where …` from the SQL editor or the API.
