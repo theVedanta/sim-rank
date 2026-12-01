@@ -1,0 +1,47 @@
+.gitignore
+  s_6ef08120ce9323::t_5e812bdc309dd7 1-41
+README.md
+  s_6ef08120ce9323::t_81f93e8d446e4c 1-36
+app/globals.css
+  s_6ef08120ce9323::t_ce39c7ad444b70 1-26
+app/layout.tsx
+  s_6ef08120ce9323::t_1dd10b22edb912 1-29
+app/page.tsx
+  s_6ef08120ce9323::t_9fdc6d2e6a685f 1-69
+eslint.config.mjs
+  s_6ef08120ce9323::t_b66e4a89dbd946 1-18
+next.config.ts
+  s_6ef08120ce9323::t_80cd751ed2c1b8 1-17
+package.json
+  s_6ef08120ce9323::t_aa11ea093abe5b 1-27
+pnpm-workspace.yaml
+  s_6ef08120ce9323::t_96b9e150f1dca1 1-3
+public/file.svg
+  s_6ef08120ce9323::t_fd1cc1910d992f 1
+public/globe.svg
+  s_6ef08120ce9323::t_b5a27055aa9348 1
+public/next.svg
+  s_6ef08120ce9323::t_2d481f875c3b0c 1
+public/vercel.svg
+  s_6ef08120ce9323::t_3e90cb0926a70a 1
+public/window.svg
+  s_6ef08120ce9323::t_4303e3b86ab64e 1
+tsconfig.json
+  s_6ef08120ce9323::t_15259220936a1d 1-34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a5b2b06d5c6e2087016e1030bb476f2673f8fff9",
+  "prompts": {},
+  "sessions": {
+    "s_6ef08120ce9323": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "62a4f1bc-af4e-44cb-af78-10bc44098b55",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vedanta Somnathe <vedanta1412@gmail.com>"
+    }
+  }
+}
