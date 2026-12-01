@@ -1,4 +1,4 @@
-# Campus Sims
+# Campus Sim Rank
 
 A live leaderboard of the browser games that turn a university campus into a playable 3D world.
 

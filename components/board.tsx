@@ -16,6 +16,7 @@ import { AuthDialog } from "./auth-dialog";
 import { ROW_GRID, SimRow } from "./sim-row";
 import { SubmitDialog } from "./submit-dialog";
 import { useAuth, type Provider } from "./use-auth";
+import { useBrainrot } from "./use-brainrot";
 
 type Sort = "top" | "new";
 type Pending = { kind: "vote"; simId: string } | { kind: "submit" };
@@ -93,6 +94,18 @@ export function Board({ initial }: { initial: Sim[] }) {
   const say = useCallback((msg: string) => {
     toast.error(msg);
   }, []);
+
+  const brainrot = useBrainrot(
+    useCallback((on: boolean) => {
+      if (on) toast("Brainrot mode on", { description: "Votes are aura now. Type skibidi again to touch grass" });
+      else toast("Touched grass", { description: "Back to normal" });
+    }, []),
+  );
+
+  // "67" in the search box: six seven
+  useEffect(() => {
+    if (query.trim() === "67") toast("six sevennn", { description: "it's giving mid-tier campus" });
+  }, [query]);
 
   // ---- URL state (?q=&sort=) -------------------------------------------
   useEffect(() => {
@@ -262,8 +275,8 @@ export function Board({ initial }: { initial: Sim[] }) {
     <>
       <header className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-4xl items-center justify-between gap-4 px-4">
-          <Link href="/" className="text-sm font-semibold tracking-tight" aria-label="Campus Sims home">
-            Campus Sims
+          <Link href="/" className="text-sm font-semibold tracking-tight" aria-label="Campus Sim Rank home">
+            Campus Sim Rank
           </Link>
           <div className="flex items-center gap-1.5">
             {user ? (
@@ -285,9 +298,13 @@ export function Board({ initial }: { initial: Sim[] }) {
 
       <main className="mx-auto max-w-4xl px-4 pb-20">
         <div className="pb-6 pt-10 sm:pt-14">
-          <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">Campus sims, ranked live</h1>
+          <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+            {brainrot ? "Campus sims, mogging live" : "Campus sims, ranked live"}
+          </h1>
           <p className="mt-2 max-w-prose text-muted-foreground text-pretty">
-            Universities rebuilt as 3D worlds you can walk in your browser. Vote for the best
+            {brainrot
+              ? "Ranked by aura. Farm it, then touch grass"
+              : "Universities rebuilt as 3D worlds you can walk in your browser. Vote for the best"}
           </p>
         </div>
 
@@ -350,7 +367,7 @@ export function Board({ initial }: { initial: Sim[] }) {
           >
             <span>#</span>
             <span className="col-span-2">Sim</span>
-            <span className="text-center">Votes</span>
+            <span className="text-center">{brainrot ? "Aura" : "Votes"}</span>
             <span className="w-9 sm:w-[4.25rem]" />
           </div>
 
@@ -365,6 +382,7 @@ export function Board({ initial }: { initial: Sim[] }) {
                   voted={voted.has(sim.id)}
                   flash={flash === sim.id}
                   onVote={toggleVote}
+                  brainrot={brainrot}
                 />
               ))}
             </ol>
@@ -392,7 +410,7 @@ export function Board({ initial }: { initial: Sim[] }) {
         </div>
 
         <p className="mt-6 text-xs text-muted-foreground">
-          A fan-made index of student campus sims. Each one belongs to its maker.{" "}
+          {brainrot ? "No cap, every sim belongs to its maker. " : "A fan-made index of student campus sims. Each one belongs to its maker. "}
           <a
             href="https://stanfordsimulator.com"
             target="_blank"

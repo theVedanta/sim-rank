@@ -13,7 +13,7 @@ export type PageMeta = {
 export class DeadLinkError extends Error {}
 
 const UA =
-  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 CampusSimsBot/1.0";
+  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 CampusSimRankBot/1.0";
 const MAX_BYTES = 512 * 1024;
 const MAX_HOPS = 5;
 

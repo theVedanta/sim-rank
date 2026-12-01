@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 const geist = Geist({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Campus Sims",
+  title: "Campus Sim Rank",
   description: "A live leaderboard of the browser games that turn university campuses into playable 3D worlds.",
 };
 

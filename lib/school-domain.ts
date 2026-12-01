@@ -1,6 +1,6 @@
 import "server-only";
 
-const UA = "CampusSims/1.0 (https://campus-sims.vercel.app)";
+const UA = "CampusSimRank/1.0 (https://campus-sim-rank.vercel.app)";
 
 async function getJson<T>(url: string): Promise<T | null> {
   try {

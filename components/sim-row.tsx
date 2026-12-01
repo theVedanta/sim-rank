@@ -67,6 +67,7 @@ export const SimRow = memo(function SimRow({
   voted,
   flash,
   onVote,
+  brainrot = false,
   ref,
 }: {
   sim: Sim;
@@ -74,6 +75,7 @@ export const SimRow = memo(function SimRow({
   voted: boolean;
   flash: boolean;
   onVote: (id: string) => void;
+  brainrot?: boolean;
   ref?: Ref<HTMLLIElement>;
 }) {
   const subtitle = sim.title && sim.title !== sim.school ? sim.title : host(sim.url);
@@ -94,7 +96,7 @@ export const SimRow = memo(function SimRow({
         )}
         aria-label={`Rank ${rank}`}
       >
-        {rank}
+        {brainrot && rank === 1 ? "W" : rank}
       </span>
       <Logo sim={sim} eager={rank <= 12} />
       <div className="min-w-0">
@@ -127,12 +129,12 @@ export const SimRow = memo(function SimRow({
         )}
       >
         <ChevronUp className="size-4" strokeWidth={2.25} />
-        {sim.score}
+        {brainrot ? `${sim.score * 67}` : sim.score}
       </Button>
       <Button asChild size="sm" variant="secondary" className="h-8 px-2.5 sm:px-3">
         <a href={sim.url} target="_blank" rel="noopener" aria-label={`Play ${sim.school} (opens in a new tab)`}>
           <Play className="size-3.5 fill-current" />
-          <span className="hidden sm:inline">Play</span>
+          <span className="hidden sm:inline">{brainrot ? "Lock in" : "Play"}</span>
         </a>
       </Button>
     </li>
